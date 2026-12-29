@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build, lint, test & smoke
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build library artifacts
+        run: bun run build:lib
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Run test suite
+        run: bun run test
+
+      - name: Build Vite playground
+        run: bun run build
+
+      - name: Next.js (Turbopack) smoke test
+        run: bun run test:next
+
+      - name: Verify Node CLI & package tarball
+        run: |
+          node dist/cli.js --help
+          npm pack --dry-run

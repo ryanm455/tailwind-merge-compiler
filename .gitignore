@@ -1,0 +1,11 @@
+node_modules/
+dist/
+playground/dist/
+tests/fixtures/next-app/.next/
+tests/fixtures/next-app/.twmc/
+tests/fixtures/next-app/next-env.d.ts
+.cache/
+*.log
+*.tsbuildinfo
+.DS_Store
+coverage/
